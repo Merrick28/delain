@@ -168,7 +168,7 @@ begin
         order by random()
         limit v_cibles_nombre_max)
   loop
-  
+
       -- mail au cible avec corps: v_texte_msg
       insert into messages_dest (dmsg_msg_cod, dmsg_perso_cod, dmsg_lu ,dmsg_archive) values (v_msg_cod, ligne.perso_cod, 'N', 'N');
       v_msg_envoye := v_msg_envoye + 1 ;
