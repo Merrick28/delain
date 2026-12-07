@@ -137,8 +137,8 @@ if ($erreur == 0)
         echo '<select id="liste_race_modele" style="display:none;">' . $html->select_from_query($req, 'race_cod', 'race_nom') . '</select>';
 
         // Liste des objets génériques, regroupés par type d'objet
-        $req = "select gobj_nom, gobj_cod, tobj_libelle from objet_generique inner join type_objet on tobj_cod = gobj_tobj_cod order by tobj_libelle, gobj_nom";
-        echo '<select id="liste_objet_modele" style="display:none;">' . $html->select_from_query($req, 'gobj_cod', 'gobj_nom', '', 'tobj_libelle')  . '</select>';
+        $req = "select gobj_nom, gobj_cod, tobj_libelle, tobj_libelle || ' - ' || gobj_nom as gobj_libelle from objet_generique inner join type_objet on tobj_cod = gobj_tobj_cod order by tobj_libelle, gobj_nom";
+        echo '<select id="liste_objet_modele" style="display:none;">' . $html->select_from_query($req, 'gobj_cod', 'gobj_libelle', '', 'tobj_libelle')  . '</select>';
 
         // Liste des méca de l'étage
         $req = "select meca_nom, meca_cod from meca where meca_pos_etage=".$pos_etage." order by meca_nom ";
