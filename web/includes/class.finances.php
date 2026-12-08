@@ -218,6 +218,33 @@ class finances
         return $retour;
     }
 
+    function efface()
+    {
+        $pdo  = new bddpdo;
+        $req  = "delete from finances where fin_cod = :pk";
+        $stmt = $pdo->prepare($req);
+        $stmt = $pdo->execute(array(
+                                  ":pk" => $this->fin_cod
+                              ), $stmt);
+    }
+
+    function effacePubDuJour()
+    {
+        $retour = array();
+        $pdo    = new bddpdo;
+        $req = "select * from finances where fin_desc = 'Publicité' and fin_date = ?";
+         $stmt   = $pdo->prepare($req);
+        $stmt   = $pdo->execute(array(date('d/m/Y')), $stmt);
+        while ($result = $stmt->fetch())
+        {
+            $temp = new finances;
+            $temp->charge($result["fin_cod"]);
+            $temp->efface();
+            unset($temp);
+        }
+        return true;
+    }
+
     public function __call($name, $arguments)
     {
         switch (substr($name, 0, 6))
