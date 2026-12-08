@@ -10,16 +10,16 @@ include_once('/home/delain/delain/web/www/includes/delain_header.php');
 require 'vendor/autoload.php';
 
 $client = new Google\Client();
-$client->setAuthConfig('credentials.json');
+$client->setAuthConfig('/home/delain/delain/web/www/finances/credentials.json');
 $client->addScope(Google\Service\Adsense::ADSENSE_READONLY);
 
 // Chargement et renouvellement automatique du jeton
-$accessToken = json_decode(file_get_contents('token.json'), true);
+$accessToken = json_decode(file_get_contents('/home/delain/delain/web/www/finances/token.json'), true);
 $client->setAccessToken($accessToken);
 
 if ($client->isAccessTokenExpired()) {
     $client->fetchAccessTokenWithRefreshToken($client->getRefreshToken());
-    file_put_contents('token.json', json_encode($client->getAccessToken()));
+    file_put_contents('/home/delain/delain/web/www/finances/token.json', json_encode($client->getAccessToken()));
 }
 
 $service = new Google\Service\Adsense($client);
