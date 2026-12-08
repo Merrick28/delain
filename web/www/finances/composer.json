@@ -1,0 +1,7 @@
+{
+    "require": {
+        "google/apiclient": "^2.20",
+        "psr/log": "^3.0",
+        "monolog/monolog": "^2.0"
+    }
+}
