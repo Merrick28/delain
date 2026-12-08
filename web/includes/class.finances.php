@@ -232,9 +232,11 @@ class finances
     {
         $retour = array();
         $pdo    = new bddpdo;
-        $req = "select * from finances where fin_desc = 'Publicité' and fin_date = ?";
+        $req = "select * from finances where fin_desc = 'Publicité' 
+            and fin_date >= date_trunc('month', CURRENT_DATE)
+            AND fin_date <  date_trunc('month', CURRENT_DATE) + interval '1 month'";
          $stmt   = $pdo->prepare($req);
-        $stmt   = $pdo->execute(array(date('d/m/Y')), $stmt);
+        $stmt   = $pdo->execute(array(), $stmt);
         while ($result = $stmt->fetch())
         {
             $temp = new finances;
