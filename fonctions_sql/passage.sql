@@ -214,6 +214,12 @@ begin
 				set perso_pa = pa - getparm_n(13)
 				where perso_cod = personnage;
 	end if;
+
+  ---------------------------
+  -- les EA liés au déplacement du perso
+  ---------------------------
+    code_retour := code_retour || execute_fonctions(personnage, null, 'DEP', json_build_object('pilote',personnage,'ancien_pos_cod',ancien_code_pos,'ancien_etage',ancien_etage,'nouveau_pos_cod',v_pos_dest,'nouveau_etage',e)) ;
+
 ---------------------------
 -- on met un évènement
 ---------------------------

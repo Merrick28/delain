@@ -140,8 +140,8 @@ if ($erreur == 0)
         echo '<select id="liste_race_modele" style="display:none;">' . $html->select_from_query($req, 'race_cod', 'race_nom') . '</select>';
 
         // Liste des objets generique
-        $req = "select gobj_nom, gobj_cod from objet_generique order by gobj_nom ";
-        echo '<select id="liste_objet_modele" style="display:none;">' . $html->select_from_query($req, 'gobj_cod', 'gobj_nom') . '</select>';
+        $req = "select gobj_nom, gobj_cod, tobj_libelle, tobj_libelle || ' - ' || gobj_nom as gobj_libelle from objet_generique inner join type_objet on tobj_cod = gobj_tobj_cod order by tobj_libelle, gobj_nom";
+        echo '<select id="liste_objet_modele" style="display:none;">' . $html->select_from_query($req, 'gobj_cod', 'gobj_libelle', '', 'tobj_libelle')  . '</select>';
 
         // Interface de saisie
         echo '<form method="post" onsubmit="return EffetAuto.Soumission();">
