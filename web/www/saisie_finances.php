@@ -54,7 +54,7 @@ if (!isset($_REQUEST['change_date'])) {
 
 // on prend les datas existantes s'il y en a
 $TableauFinances = $finances->getByDate($workMonth, $workYear);
-
+$total     = $finances->getTotalByDate($workMonth, $workYear);
 
 $template = $twig->load('saisie_finances.twig');
 
@@ -65,7 +65,8 @@ $options_twig = array(
     'WORK_MONTH' => $workMonth,
     'WORK_YEAR' => $workYear,
     'MAX_MONTH' => $maxMonth,
-    'MAX_YEAR' => $maxYear
+    'MAX_YEAR' => $maxYear,
+    'TOTAL_FINANCES'    => $total,
 );
 echo $template->render(array_merge($options_twig_defaut, $options_twig));
 
