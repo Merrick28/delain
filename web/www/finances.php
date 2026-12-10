@@ -33,7 +33,6 @@ else
 
 // on prend les datas existantes s'il y en a
 $TableauFinances = $finances->getSyntheseByDate($workMonth, $workYear);
-$total           = $finances->getTotalByDate($workMonth, $workYear);
 $date_maj        = $finances->getDateUpdate();
 
 
@@ -48,7 +47,6 @@ $options_twig = array(
     'TOTAL'            => $total,
     'DATE_MAJ'         => $date_maj,
     'COMPTE'           => $compte,
-    'TOTAL_FINANCES'    => $total,
 );
 echo $template->render(array_merge($options_twig_defaut,$options_twig));
 

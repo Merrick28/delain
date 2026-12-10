@@ -320,7 +320,7 @@ if (defined('TWIG_CACHE'))
 $finances  = new finances();
 $workYear  = date('Y');
 $workMonth = date('m');
-
+$total     = $finances->getTotalByDate($workMonth, $workYear);
 $negatif = abs($finances->getTotalByDate($workMonth, $workYear, -1));
 $positif = $finances->getTotalByDate($workMonth, $workYear, 1);
 if ($negatif == 0)
@@ -345,6 +345,7 @@ $options_twig_defaut = array(
     'HTTPS'            => $type_flux,
     'DEBUG'            => $debug_mode,
     'PERCENT_FINANCES' => $percent_finances,
+    'TOTAL_FINANCES'   => $total,
 );
 
 // on commence la temporisation de sortie
