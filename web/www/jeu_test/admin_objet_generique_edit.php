@@ -72,7 +72,7 @@ if ($erreur == 0)
     foreach ($files as $filename) {
         if ($filename != '.' && $filename != '..') {
             $imagesize = @getimagesize($baseimage . '/' . $filename);
-            if (($imagesize[0] > 28) && ($imagesize[1] > 28))
+            if (($imagesize !== false) && ($imagesize[0] > 28) && ($imagesize[1] > 28))
             {     // on ne prend que des images de taille raisonnable
                 $images_list .= "<div style=\"margin - left:5px; display:inline-block;\"><img onclick=\"select_imglist({$img})\" data-img-filename=\"{$filename}\" height=\"60px\" id=\"img-serveur-{$img}\" src=\"{$baseimage}/{$filename}\"></div>";
                 $img++;
@@ -80,11 +80,16 @@ if ($erreur == 0)
         }
     }
     // On traite d'abord un eventuel upload de fichier (avatar du monstre) identique pour creation/modification
-    if (($_POST["type-img-objet"] == "upload") && ($_FILES["image_file"]["tmp_name"] != ""))
+    if ((($_POST["type-img-objet"] ?? "") == "upload") && ($_FILES["image_file"]["tmp_name"] != ""))
     {
         $filename  = $_FILES["image_file"]["name"];
         $imagesize = @getimagesize($_FILES["image_file"]["tmp_name"]);
-        if (($imagesize[0] <= 28) || ($imagesize[1] <= 28))
+        if ($imagesize === false)
+        {
+            echo "<strong>Impossible d'ajouter l'image de l'objet, le fichier n'est pas une image valide.</strong><br>";
+            $_POST["gobj_image"] = "defaut.png";
+            $gobj_image          = "defaut.png";
+        } else if (($imagesize[0] <= 28) || ($imagesize[1] <= 28))
         {
             echo "<strong>Impossible d'ajouter l'image de l'objet, elle est trop petite.</strong><br>";
             $_POST["gobj_image"] = "defaut.png";
@@ -939,6 +944,17 @@ if ($erreur == 0)
         case "mod3":
             // détermination du obcar_cod
             $obcar_cod = $_POST['objet_car'];
+
+            // Vérifier que la ligne existe vraiment
+            $existsObcar = false;
+            if ($obcar_cod > 0)
+            {
+                $stmt = $pdo->prepare("select 1 from objets_caracs where obcar_cod = :cod");
+                $stmt->execute(array(":cod" => $obcar_cod));
+                $existsObcar = (bool)$stmt->fetch();
+            }
+
+
             // mise à 0 des valeurs vides pour objets_caracs
             $fields = array(
                 'obcar_des_degats',
@@ -954,12 +970,24 @@ if ($erreur == 0)
                     $_POST[$fields[$i]] = 0;
                 }
             }
-            // update dans objets_caracs
-            $req = "update objets_caracs
-				set obcar_des_degats = " . $_POST['obcar_des_degats'] . ",obcar_val_des_degats = " . $_POST['obcar_val_des_degats'] . ",
-				obcar_bonus_degats = " . $_POST['obcar_bonus_degats'] . ",obcar_chute = " . $_POST['obcar_chute'] . ",obcar_armure = " . $_POST['obcar_armure'] . "
-				where obcar_cod = $obcar_cod";
-            $stmt = $pdo->query($req);
+
+            if ($existsObcar)
+            {
+                // update dans objets_caracs
+                $req = "update objets_caracs
+                    set obcar_des_degats = " . $_POST['obcar_des_degats'] . ",obcar_val_des_degats = " . $_POST['obcar_val_des_degats'] . ",
+                    obcar_bonus_degats = " . $_POST['obcar_bonus_degats'] . ",obcar_chute = " . $_POST['obcar_chute'] . ",obcar_armure = " . $_POST['obcar_armure'] . "
+                    where obcar_cod = $obcar_cod";
+                $stmt = $pdo->query($req);
+            }
+            else {
+                // Création de la ligne manquante
+                $stmt = $pdo->query("select nextval('seq_obcar_cod') as resultat");
+                $obcar_cod = $stmt->fetch()['resultat'];
+                $req = "insert into objets_caracs (obcar_cod,obcar_des_degats,obcar_val_des_degats,obcar_bonus_degats,obcar_chute,obcar_armure)
+                        values ($obcar_cod," . $_POST['obcar_des_degats'] . "," . $_POST['obcar_val_des_degats'] . "," . $_POST['obcar_bonus_degats'] . "," . $_POST['obcar_chute'] . "," . $_POST['obcar_armure'] . ")";
+                $pdo->query($req);
+            }
 
             // mise à NULL des valeurs vides pour objets_generique
             $fields = array(
