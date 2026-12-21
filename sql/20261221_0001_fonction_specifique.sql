@@ -1,0 +1,2 @@
+ALTER TABLE fonction_specifique ADD COLUMN fonc_ddda timestamp without time zone;
+COMMENT ON COLUMN fonction_specifique.fonc_ddda IS 'Dernier déclenchement, tous persos confondus (si fonc_trig_deda_global = O)';
