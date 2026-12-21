@@ -24,10 +24,12 @@ declare
 	retour_fonction text;                       -- Le résultat de l’exécution d’une fonction
 	ligne_fonction record;                      -- Les données de la fonction
 	code_fonction text;                         -- Le code SQL lançant la fonction
-  v_pos integer;                              -- Le code de la position où se déroule l'effet
-  v_deda timestamp without time zone;         -- le temps entre 2 actions pour la fonction en cours.
-  v_ddda timestamp without time zone;         -- date de dernière action
-  v_encours integer;                          -- nombre d'action déjà en cours pour cette fonction pour ce perso.
+    v_pos integer;                              -- Le code de la position où se déroule l'effet
+    v_delai interval;                           -- délai minimum entre 2 déclenchements
+    v_delai_global boolean;                     -- le délai s'applique-t-il à tous les persos ?
+    v_deja_declenche boolean;                   -- ce perso a-t-il déjà une ligne de suivi ?
+    v_ddda timestamp without time zone;         -- date de dernière action
+    v_encours integer;                          -- nombre d'action déjà en cours pour cette fonction pour ce perso.
 
 begin
 
@@ -35,27 +37,44 @@ begin
 	code_retour := '';
 
   -- ---------------------------------------------------------------------------
-  -- récupérer les infos du dernier declenchement
-  select pfonc_ddda, pfonc_encours into v_ddda,v_encours from fonction_specifique_perso where pfonc_fonc_cod=v_fonc_cod and pfonc_perso_cod=v_perso_cod ;
-  if not found then
-      -- premier déclenchement de cette fonction pour ce perso, on créé une entrée pour les futurs déclenchements
-      insert into fonction_specifique_perso(pfonc_fonc_cod, pfonc_perso_cod, pfonc_ddda, pfonc_encours) VALUES (v_fonc_cod, v_perso_cod, now(), 1);
-  else
-    -- avant toute chose on vérifie le paramètre DEDA (Délai Entre 2 Actions) s'il est définit
-      -- ainsi que les protections de recursivité (une action qui déclenche cette même action directement ou indirectement)
-      if v_encours > 0 then
+  -- paramètres de délai de la fonction
+    select (coalesce(nullif(fonc_trigger_param->>'fonc_trig_deda', ''), '0') || ' minutes')::interval,
+        coalesce(fonc_trigger_param->>'fonc_trig_deda_global', 'N') = 'O'
+        into v_delai, v_delai_global
+        from fonction_specifique where fonc_cod = v_fonc_cod;
+
+    -- infos du dernier déclenchement pour ce perso
+    select pfonc_ddda, pfonc_encours into v_ddda, v_encours from fonction_specifique_perso where pfonc_fonc_cod = v_fonc_cod and pfonc_perso_cod = v_perso_cod;
+    v_deja_declenche := found;
+
+    if v_deja_declenche then
+        -- protection contre la récursivité
+        if v_encours > 0 then
           return code_retour;
-      end if;
+        end if;
 
-      select NOW() - (COALESCE(NULLIF(fonc_trigger_param->>'fonc_trig_deda'::text, ''),'0')||' minutes')::interval into v_deda from fonction_specifique where fonc_cod=v_fonc_cod ;
-      if v_deda < v_ddda then
-            return code_retour;
-      end if;
+        -- délai propre à ce perso
+        if now() - v_delai < v_ddda then
+          return code_retour;
+        end if;
+    end if;
 
-      -- c'est tout bon -- on ajuste les compteurs maintenant!
-      update fonction_specifique_perso set pfonc_ddda=now(), pfonc_encours=pfonc_encours+1 where pfonc_fonc_cod=v_fonc_cod and pfonc_perso_cod=v_perso_cod ;
+      -- délai commun : on vérifie et on réserve en une seule instruction
+    if v_delai_global and v_delai > interval '0' then
+        update fonction_specifique set fonc_ddda = now() where fonc_cod = v_fonc_cod and (fonc_ddda is null or fonc_ddda <= now() - v_delai);
+        if not found then
+          return code_retour;
+        end if;
+    end if;
 
-  end if;
+    -- c'est tout bon : on ajuste les compteurs
+    if v_deja_declenche then
+        update fonction_specifique_perso set pfonc_ddda = now(), pfonc_encours = pfonc_encours + 1
+            where pfonc_fonc_cod = v_fonc_cod and pfonc_perso_cod = v_perso_cod;
+    else
+        insert into fonction_specifique_perso(pfonc_fonc_cod, pfonc_perso_cod, pfonc_ddda, pfonc_encours)
+            values (v_fonc_cod, v_perso_cod, now(), 1);
+    end if;
 
 
   -- ---------------------------------------------------------------------------

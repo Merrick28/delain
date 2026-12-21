@@ -82,7 +82,8 @@ EffetAuto.Triggers = {
 			declencheur:'Subit un changement de Bonus/Malus',
 			remarque: "<br><strong><u>ATTENTION</u></strong>: Il n’y a pas de ciblage sur  <u>le protagoniste</u> pour ce déclencheur.",
 			parametres: [
-				{ nom: 'trig_deda', type: 'entier', label: 'Délai entre 2 déclenchements', description: 'C’est le temps minimum (en minutes) entre 2 déclenchements d’actions.' , ValidationTrigger:true, validation: Validation.Types.EntierOuVide },
+                { nom: 'trig_deda', type: 'entier', label: 'Délai entre 2 déclenchements', paragraphe:'divd', description: 'C’est le temps minimum (en minutes) entre 2 déclenchements d’actions.', ValidationTrigger:true, validation: Validation.Types.EntierOuVide },
+                { nom: 'trig_deda_global', type: 'checkbox', label: 'Effet global', paragraphe:'divf', description: 'Si coché, après un déclenchement, l’effet ne peut plus se répéter avant la fin du délai, quel que soit le perso.' },
 				{ nom: 'trig_compteur', type: 'BMCompteur', label: 'Décencheur', description: 'Le compteur.' },
 				{ nom: 'trig_sens', type: 'BMCsens', label: 'Sens de déclemement', description: 'Déclenchement lorsque le Bonus/Malus dépasse le seuil ou lorsqu’il retombe en dessous.' },
 				{ nom: 'trig_seuil', type: 'entier', label: 'Seuil du Bonus/Malus', description: 'Valeur de déclenement du Bonus.', ValidationTrigger:true, validation: Validation.Types.Entier },
@@ -145,7 +146,8 @@ EffetAuto.Triggers = {
 		declencheur:'Arrive ou quitte une case à EA.',
 		parametres: [
 			{ nom: 'trig_nom_ea', type: 'POSNomEtage', label: 'Nom de l’EA', description: 'Nommer l’EA afin de la retrouver plus facileemnt dans l’édition de l’étage' },
-			{ nom: 'trig_deda', type: 'entier', label: 'Délai entre 2 déclenchements', description: 'C’est le temps minimum (en minutes) entre 2 déclenchements d’actions.', ValidationTrigger:true, validation: Validation.Types.EntierOuVide },
+            { nom: 'trig_deda', type: 'entier', label: 'Délai entre 2 déclenchements', paragraphe:'divd', description: 'C’est le temps minimum (en minutes) entre 2 déclenchements d’actions.', ValidationTrigger:true, validation: Validation.Types.EntierOuVide },
+            { nom: 'trig_deda_global', type: 'checkbox', label: 'Effet global', paragraphe:'divf', description: 'Si coché, après un déclenchement, l’effet ne peut plus se répéter avant la fin du délai, quel que soit le perso.' },
 			{ nom: 'trig_pos_cods', type: 'texte', longueur: 50,  label: 'Liste de position', description: 'Liste des positions déchenchant l’EA (pos_cod séparé par des « , » ' },
 			{ nom: 'trig_rearme', type: 'POSrearme', label: 'Mode de ré-armement', description: 'Comment l’EA sera-t-elle ré-armée? (Bascule = les conditions de déclenchement doivent-être retombées avant un nouvel effet sur la case de déclenchement ou sur toute la grappe/liste de position définie par l’EA)' },
             { nom: 'trig_type', type: 'POStype', label: 'Type de déclencheur', description: 'Ce type infuencera sur l’usage des baguettes' },
